@@ -1,0 +1,13 @@
+name = "focus-sync"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[vars]
+# Sites que podem falar com o servidor (separados por vírgulas)
+ALLOWED_ORIGINS = "https://lucaspdrs-afk.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "focus-sync"
+database_id = "00000000-0000-0000-0000-000000000000" # substituído na publicação (GitHub Actions)
