@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Focus</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focus"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#e7e6e0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0c0a08" media="(prefers-color-scheme: dark)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Focus</title><link rel="manifest" href="manifest.webmanifest"><script src="sync.js"></script><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Focus"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#e7e6e0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0c0a08" media="(prefers-color-scheme: dark)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
@@ -922,8 +922,8 @@ async function setDone(t, done) {
   }
 }
 
-async function initDb() {
-  const db = await claude.use("db");
+async function initDb(given) {
+  const db = given || await claude.use("db");
   if (!db) {
     S.tasks = store.get("localTasks", []); S.days = store.get("days", {}); S.week = store.get("week", null);
     $("#syncState").textContent = "Só neste browser";
@@ -934,7 +934,7 @@ async function initDb() {
   db.collection("tasks").onSnapshot(snap => {
     clearTimeout(to);
     S.tasks = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    S.loaded = true; $("#syncState").textContent = "Guardado na nuvem";
+    S.loaded = true; $("#syncState").textContent = syncLabel();
     render();
   }, e => { clearTimeout(to); $("#syncState").textContent = "Erro nos dados"; toast("Erro a ler tarefas: " + e.message); S.loaded = true; render(); });
   db.collection("focus").onSnapshot(snap => { S.focus = snap.docs.map(d => d.data()); render(); }, () => {});
@@ -2561,7 +2561,7 @@ function openSkinDrawer() {
         h("span", null, h("b", null, "Modo noite depois das 21h"), h("br"), h("span", { class: "muted" }, "Mais escuro e quente. O Hoje passa a mostrar só o fecho do dia e o que vem amanhã."))),
       h("div", { class: "field" }, h("label", null, "Som no modo “uma coisa só”"),
         h("div", { class: "seg", role: "group" }, Object.entries(SOUNDS).map(([k, l]) => h("button", { type: "button", "aria-pressed": String((S.prefs.sound || "off") === k), onclick: () => { savePrefs({ sound: k }); paintDrawer(); } }, l)))),
-      S.db ? h("p", { class: "muted", style: "font-size:.8rem" }, "Fica guardado na nuvem: o computador e o telemóvel ficam iguais.") : backupPanel());
+      (S.db && !window.FocusSync) ? h("p", { class: "muted", style: "font-size:.8rem" }, "Fica guardado na nuvem: o computador e o telemóvel ficam iguais.") : backupPanel());
   };
   paintDrawer();
   const scrim = h("div", { class: "scrim", onclick: e => { if (e.target === scrim) close(); } }, drawer);
@@ -2576,6 +2576,7 @@ function backupPanel() {
       const data = JSON.parse(await f.text());
       const list = Array.isArray(data) ? data : data.tasks;
       if (!Array.isArray(list)) throw new Error("ficheiro sem tarefas");
+      if (S.db) { toast(`Importei ${await importToDb(data, list)} tarefas.`); e.target.value = ""; return; }
       const byId = new Map(S.tasks.map(t => [t.id, t])); let n = 0;
       for (const t of list) { if (!t || !t.title) continue; const id = t.id || uid(); const cur = byId.get(id);
         if (!cur || (t.updatedAt || 0) >= (cur.updatedAt || 0)) { byId.set(id, { ...t, id }); n++; } }
@@ -2594,8 +2595,65 @@ function backupPanel() {
   return h("div", { class: "sub-panel" },
     h("div", { class: "field" }, h("label", null, "O teu nome (para a saudação)"), h("input", { value: S.prefs.name || "", placeholder: "Ex.: Ana", onchange: e => { savePrefs({ name: e.target.value.trim() }); render(); } })),
     h("b", null, "Os teus dados"),
-    h("p", { class: "muted", style: "font-size:.8rem" }, `Ficam guardados só neste aparelho (${S.tasks.length} tarefas). Faz uma cópia de vez em quando para não as perderes.`),
+    syncSection(),
+    h("p", { class: "muted", style: "font-size:.8rem" }, S.db ? `${S.tasks.length} tarefas, iguais em todos os aparelhos ligados. Também podes guardar uma cópia.` : `Ficam guardados só neste aparelho (${S.tasks.length} tarefas). Faz uma cópia de vez em quando para não as perderes.`),
     h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", onclick: exportJson }, "Guardar cópia"), h("button", { class: "btn sm", type: "button", onclick: () => file.click() }, "Importar cópia"), file));
+}
+
+/* ---------- sincronização entre aparelhos (Cloudflare) ---------- */
+function syncLabel() {
+  const F = window.FocusSync;
+  if (!F || !F.enabled()) return "Guardado na nuvem";
+  const st = F.state(), last = F.lastSync(), p = F.pending();
+  if (st === "auth") return "Sincronização parada: liga de novo";
+  if (st === "offline") return p ? `Sem rede: ${p} por enviar` : "Sem rede: guardado neste aparelho";
+  if (st === "syncing" && !last) return "A sincronizar…";
+  return last ? `Sincronizado às ${hm(new Date(last))}` : "Guardado neste aparelho";
+}
+function startCloud() {
+  initDb(FocusSync.db());
+  let warned = false;
+  FocusSync.onStatus((st, msg) => {
+    const el = $("#syncState"); if (el && S.loaded) el.textContent = syncLabel();
+    if (st === "auth" && !warned) { warned = true; toast("A sincronização parou: " + (msg || "palavra-passe errada") + " Liga de novo em Ambiente.", { ms: 8000 }); }
+  });
+  FocusSync.start();
+}
+async function importToDb(data, list) {
+  let n = 0; const byId = new Map(S.tasks.map(t => [t.id, t]));
+  for (const t of list) {
+    if (!t || !t.title) continue; const id = t.id || uid(); const cur = byId.get(id);
+    if (cur && (cur.updatedAt || 0) > (t.updatedAt || 0)) continue;
+    const { id: _, ...rest } = t; await S.db.collection("tasks").doc(id).set(rest); n++;
+  }
+  if (data.days) for (const k of Object.keys(data.days)) if (!S.days[k]) await S.db.collection("days").doc(k).set(data.days[k]);
+  if (data.week && !S.week) await S.db.doc("settings/week").set(data.week);
+  if (Array.isArray(data.focus) && window.FocusSync) for (const f of data.focus) if (f) await S.db.collection("focus").doc(FocusSync.focusId(f)).set(f);
+  return n;
+}
+function syncSection() {
+  const F = window.FocusSync; if (!F) return null;
+  if (F.enabled()) {
+    return h("div", { class: "field" },
+      h("b", null, "Sincronização"),
+      h("p", { class: "muted", style: "font-size:.8rem" }, syncLabel() + ". As alterações feitas sem rede são enviadas quando a ligação voltar."),
+      h("div", { class: "row" },
+        h("button", { class: "btn sm", type: "button", onclick: async e => { busy(e.currentTarget, true, "A sincronizar…"); const b = e.currentTarget; await F.syncNow(); busy(b, false); toast(syncLabel()); render(); } }, "Sincronizar agora"),
+        h("button", { class: "btn sm", type: "button", onclick: () => { if (!confirm("Desligar este aparelho da nuvem? As tarefas ficam guardadas aqui, mas deixam de sincronizar.")) return; F.logout(); location.reload(); } }, "Desligar")));
+  }
+  const url = h("input", { type: "url", placeholder: "https://…workers.dev", autocomplete: "off", autocapitalize: "off", spellcheck: false });
+  const pw = h("input", { type: "password", placeholder: "Palavra-passe", autocomplete: "current-password" });
+  const urlBox = h("div", { class: "field" }, h("label", null, "Servidor"), url);
+  F.serverUrl().then(u => { if (u) { url.value = u; urlBox.hidden = true; } });
+  const go = async e => {
+    e.preventDefault(); const b = e.currentTarget.querySelector("button") || e.currentTarget; busy(b, true, "A ligar…");
+    try { await F.login(url.value, pw.value); toast("Ligado. A sincronizar as tarefas…"); setTimeout(() => location.reload(), 600); }
+    catch (err) { busy(b, false); toast(err.message || String(err)); if (!url.value) urlBox.hidden = false; }
+  };
+  return h("form", { class: "field", onsubmit: go },
+    h("b", null, "Sincronizar entre aparelhos"),
+    h("p", { class: "muted", style: "font-size:.8rem" }, "Liga este aparelho à tua nuvem para veres as mesmas tarefas no iPhone e no computador. As tarefas que já estão aqui são enviadas."),
+    urlBox, h("div", { class: "row" }, pw, h("button", { class: "btn sm", type: "submit" }, "Ligar")));
 }
 
 /* ---------- som ambiente (gerado no browser, sem ficheiros) ---------- */
@@ -2823,7 +2881,7 @@ let lastHour = new Date().getHours();
 setInterval(() => { applySkin(); const H = new Date().getHours(); if (H !== lastHour) { lastHour = H; render({ vt: true }); } }, 60000);
 if (S.timer.endsAt) { if (S.timer.endsAt > Date.now()) runTick(); else finishTimer(); }
 (async () => {
-  if (!window.claude || !claude.use) { S.tasks = store.get("localTasks", []); S.focus = store.get("focus", []); S.days = store.get("days", {}); S.week = store.get("week", null); S.loaded = true; $("#syncState").textContent = "Guardado neste iPhone"; render(); return; }
+  if (!window.claude || !claude.use) { if (window.FocusSync && FocusSync.enabled()) { startCloud(); return; } S.tasks = store.get("localTasks", []); S.focus = store.get("focus", []); S.days = store.get("days", {}); S.week = store.get("week", null); S.loaded = true; $("#syncState").textContent = "Guardado neste iPhone"; render(); return; }
   initDb();
   initDictation();
   claude.use("sample").then(s => { S.sample = s; }).catch(() => {});
