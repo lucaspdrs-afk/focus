@@ -1191,6 +1191,61 @@ html[data-skin="sinal"] .drawer .ttl{font-size:1.6rem;font-weight:500;letter-spa
 html[data-skin="sinal"] .drawer .fields{gap:10px 12px}
 html[data-skin="sinal"] .drawer h3 .ic{width:20px;height:20px}
 @media (max-width:760px){html[data-skin="sinal"] .vz-top .fm-toggle{display:none}}
+/* ===== Sinal 3: referências (bloco laranja, números finos, títulos a duas cores, barras finas, cartões redondos) ===== */
+html[data-skin="sinal"]{--r:18px;--orange:#ec5b31}
+html[data-skin="sinal"][data-tone="dark"]{--orange:#e8582f}
+html[data-skin="sinal"] .panel,html[data-skin="sinal"] .col{border-radius:var(--r)}
+html[data-skin="sinal"] .card{border-radius:16px;padding:14px;min-height:96px;position:relative}
+html[data-skin="sinal"] .card .t{font-size:1.1rem;font-weight:500;letter-spacing:-.03em;line-height:1.1;padding-right:18px}
+html[data-skin="sinal"] .card::after{content:"↗";position:absolute;top:10px;right:12px;font-size:.85rem;color:var(--muted)}
+html[data-skin="sinal"] .day{border-radius:16px}
+html[data-skin="sinal"] .vz-sheet{border-radius:24px 24px 0 0}
+html[data-skin="sinal"] .drawer{border-radius:24px 0 0 24px}
+/* números finos e grandes, com legenda pequena ao lado */
+html[data-skin="sinal"] .vz-date b{font-weight:200;letter-spacing:-.06em}
+html[data-skin="sinal"] .vz-ring b{font-weight:300}
+html[data-skin="sinal"] .vz-count{font-weight:300}
+html[data-skin="sinal"] .clock b{font-weight:200}
+.vz-dim{color:color-mix(in srgb,currentColor 30%,transparent)}
+html[data-skin="sinal"] .day .dh b{font-weight:200;font-size:2.2rem}
+/* cartão AGORA: bloco laranja inteiro, painel claro por dentro, botão preto */
+html[data-skin="sinal"] .nowcard.vz-now{background:var(--orange);color:#151412;border-radius:26px;padding:22px 22px 16px}
+html[data-skin="sinal"] .nowcard .title{font-size:clamp(2.1rem,5vw,3.3rem);font-weight:500;line-height:.95}
+html[data-skin="sinal"] .vz-now .vz-m{background:rgb(255 255 255 / .22);color:#151412}
+html[data-skin="sinal"] .vz-now .vz-m.hot{background:#151412;color:#fff}
+html[data-skin="sinal"] .vz-why{border-color:rgb(21 20 18 / .25);color:#151412;background:rgb(255 255 255 / .18)}
+html[data-skin="sinal"] .vz-now .vz-ring .bg{stroke:rgb(21 20 18 / .15)}
+html[data-skin="sinal"] .vz-now .vz-ring .fg{stroke:#151412}
+html[data-skin="sinal"] .vz-now .vz-ring b{color:#151412;font-weight:300}
+html[data-skin="sinal"] .vz-now .vz-area.big{background:#151412;color:var(--orange)}
+html[data-skin="sinal"] .vz-next{background:linear-gradient(180deg,#fbf8f2,rgb(251 248 242 / .7));color:#151412;border:0;border-radius:18px;padding:14px 16px;font-size:1.05rem}
+html[data-skin="sinal"] .vz-next .ic{color:var(--orange)}
+html[data-skin="sinal"] .btn.vz-play{background:#151412;color:#fff}
+html[data-skin="sinal"] .btn.vz-play:hover{background:#151412}
+html[data-skin="sinal"] .btn.vz-done{background:#fbf8f2;color:#151412;border:0}
+html[data-skin="sinal"] .btn.vz-done:hover{background:#151412;color:#fff}
+html[data-skin="sinal"] .vz-now .btn.ghost,html[data-skin="sinal"] .vz-tools .btn{color:#151412}
+html[data-skin="sinal"] .vz-tools .btn{background:rgb(255 255 255 / .25);box-shadow:none}
+html[data-skin="sinal"] .vz-now .nudge{background:#fbf8f2;color:#151412}
+/* depois: títulos em linha, o primeiro escuro, os outros esbatidos */
+html[data-skin="sinal"] .vz-after{display:block;border-top:1px solid rgb(21 20 18 / .18);color:#151412;text-transform:none;letter-spacing:-.02em;font-size:1rem;margin-top:14px;padding-top:10px}
+.vz-after small{display:block;text-transform:uppercase;letter-spacing:.12em;font-size:.6rem;opacity:.6;margin-bottom:4px}
+.vz-strip{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;-webkit-mask:linear-gradient(90deg,#000 85%,transparent)}
+.vz-strip::-webkit-scrollbar{display:none}
+.vz-next-t{flex:none;max-width:70%;border:0;background:none;padding:0;text-align:left;font:inherit;font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:500;letter-spacing:-.035em;line-height:1.05;color:#151412;scroll-snap-align:start;white-space:normal;cursor:pointer}
+.vz-next-t.dim{color:rgb(21 20 18 / .38)}
+/* barras finas (semana e foco) */
+html[data-skin="sinal"] .vz-load{gap:2px;align-items:flex-end}
+html[data-skin="sinal"] .vz-load i{width:1.5px;height:16px;border-radius:0;background:var(--ink)}
+.vz-bars{display:flex;align-items:flex-end;gap:16px;padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.vz-bars-n{display:flex;align-items:flex-start;gap:8px}
+.vz-bars-n b{font-size:3.6rem;font-weight:200;letter-spacing:-.06em;line-height:.85}
+.vz-bars-n small{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);line-height:1.3}
+.vz-bars-l{display:flex;gap:4px;align-items:flex-end;height:54px;margin-left:auto}
+.vz-bars-l i{width:1.5px;height:100%;background:var(--line);background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.vz-bars-l i.on{background:var(--orange)}
+/* filtros e menu: pílulas pretas e claras */
+html[data-skin="sinal"] .vz-sheet-btn{border-radius:999px}
 </style>
 
 <div class="app">
@@ -3663,7 +3718,8 @@ renderHoje = function () {
           ib("pencil", "Editar", () => openDrawer(top), "round")),
         ib(S.nowMore ? "x" : "dots", S.nowMore ? "Menos" : "Mais ações", () => { S.nowMore = !S.nowMore; render(); }, "ghost round vz-more", { "aria-expanded": String(!!S.nowMore) })));
     }
-    if (list.length > 1) card.append(h("div", { class: "vz-after", title: "Depois: " + list[1].title }, ic("arrow"), areaDot(list[1]), h("span", null, list[1].title)));
+    if (list.length > 1) card.append(h("div", { class: "vz-after" }, h("small", null, "Depois"),
+      h("div", { class: "vz-strip" }, list.slice(1, 5).map((t, i) => h("button", { type: "button", class: "vz-next-t" + (i ? " dim" : ""), title: t.title, onclick: () => openDrawer(t) }, t.title)))));
     if (isStale(top) && !isWaiting(top)) card.append(staleBox(top));
     else if ((top.snoozes || 0) >= 2) card.append(h("div", { class: "nudge vz-nudge" }, ic("snooze"), h("b", null, "×" + top.snoozes), h("span", null, "Só 2 minutos e depois decides.")));
     if (S.snoozeFor === top.id) card.append(snoozeBox(top));
@@ -3765,7 +3821,7 @@ function vzIconize(root) {
     if (d.dataset.vz) continue; d.dataset.vz = "1";
     const n = d.querySelectorAll(".item").length, free = [...d.children].find(x => x.matches("span.muted"));
     if (free) free.replaceWith(h("span", { class: "vz-free", title: "Livre" }, ic("sun")));
-    const dh = d.querySelector(".dh"); if (dh && n) dh.append(h("span", { class: "vz-load", title: `${n} coisas` }, Array.from({ length: Math.min(n, 6) }, () => h("i"))));
+    const dh = d.querySelector(".dh"); if (dh && n) dh.append(h("span", { class: "vz-load", title: `${n} coisas` }, Array.from({ length: Math.min(n * 3, 24) }, () => h("i"))));
   }
   /* explicações: escondidas atrás de um (i) */
   for (const p of root.querySelectorAll(".view p.muted, .view .panel-h > span.muted, .view .row > span.muted, .view p.notice:not(.err), .view .why, .timer + .panel > p.muted, .drawer p.muted, .drawer > .notice, .drawer .toggle-row .muted, .drawer .skin-card .muted")) {
@@ -3897,6 +3953,24 @@ addSwipe = function (li, t) {
 };
 /* marcar como feita: o visto desenha-se antes de a linha encolher */
 document.addEventListener("change", e => { const c = e.target; if (c.matches && c.matches("input.check") && c.checked) { const li = c.closest("li,label"); if (li) li.classList.add("vz-ticked"); } }, true);
+/* relógio: segundos esbatidos, como os decimais */
+{
+  const pc0 = paintClock;
+  paintClock = function () {
+    pc0();
+    const el = $("#clock"); if (el && /^\d\d:\d\d$/.test(el.textContent)) { const [m, s] = el.textContent.split(":"); el.replaceChildren(m, h("span", { class: "vz-dim" }, ":" + s)); }
+  };
+}
+/* foco de hoje: uma linha fina por cada 5 minutos */
+new MutationObserver(() => {
+  const right = document.querySelector("#v-foco:not([hidden]) .focus > .panel:not(.timer)");
+  if (!right || right.querySelector(".vz-bars")) return;
+  const mins = S.focus.filter(f => f.day === todayStr()).reduce((a, f) => a + (f.minutes || 0), 0);
+  const n = Math.max(0, Math.round(mins / 5)), goal = 18;
+  right.prepend(h("div", { class: "vz-bars", title: `${mins} min de foco hoje (meta 90)` },
+    h("div", { class: "vz-bars-n" }, h("b", null, String(mins)), h("small", null, "min de", h("br"), "foco hoje")),
+    h("div", { class: "vz-bars-l" }, Array.from({ length: Math.max(goal, n) }, (_, i) => h("i", { class: i < n ? "on" : "" })))));
+}).observe($("#v-foco"), { childList: true });
 /* ---------- navegação: 5 destinos, secções agrupadas ---------- */
 const GRP = { clarificar: "quadro", revisao: "semana" };
 const grp = v => GRP[v] || v;
