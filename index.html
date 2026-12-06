@@ -1100,6 +1100,97 @@ html[data-skin="sinal"] .vz-big3{font-weight:400;font-size:2.4rem;letter-spacing
   html[data-skin="sinal"] .nav a[aria-current="page"]{background:var(--bg);color:var(--ink)}
   html[data-skin="sinal"] .vz-date b{font-size:4.6rem}
 }
+/* ===== Sinal 2: ajuda única, folha do telemóvel, movimento, acabamento ===== */
+/* grão de papel muito subtil */
+html[data-skin="sinal"][data-tone="light"]{--grain:.05;--grain-blend:multiply}
+html[data-skin="sinal"][data-tone="dark"]{--grain:.07;--grain-blend:overlay}
+html[data-skin="sinal"] body::after{display:block!important}
+/* ícones finos em todo o lado */
+html[data-skin="sinal"] .nav svg,html[data-skin="sinal"] .skin-btn svg,html[data-skin="sinal"] .btn.mic svg{stroke-width:1.6}
+/* cantos coerentes: caixas 6px, sinais 3px, controlos redondos */
+html[data-skin="sinal"] .vz-area{border-radius:3px}
+html[data-skin="sinal"] .vz-area.big{border-radius:6px}
+html[data-skin="sinal"] .vz-m,html[data-skin="sinal"] .chip{border-radius:3px}
+html[data-skin="sinal"] .toast,html[data-skin="sinal"] .vz-pop,html[data-skin="sinal"] .vz-tip.vz-show{border-radius:6px}
+html[data-skin="sinal"] .drawer{border-radius:6px 0 0 6px}
+html[data-skin="sinal"] .vz-pill{border-radius:999px}
+.vz-logo i{background:var(--ink)!important} .vz-logo i:nth-child(3){background:var(--now)!important}
+/* ajuda única */
+.vz-help b{font-size:1rem;font-weight:500;line-height:1}
+html.vz-helpon .vz-help{background:var(--ink)!important;color:var(--bg)!important}
+html.vz-helpon .vz-tip{display:block!important;font-size:.85rem;background:color-mix(in srgb,var(--mustard) 14%,var(--surface));border-left:2px solid var(--mustard);border-radius:3px;padding:8px 12px;margin:6px 0;color:var(--ink)}
+html.vz-helpon span.vz-tip{display:inline-block!important}
+.vz-info{display:none!important}
+/* primeiros dias: nomes visíveis */
+html.vz-learn[data-skin="sinal"] .vz-areabtn .nm{display:inline;font-size:.6rem;padding-right:8px}
+@media (max-width:760px){
+  html.vz-learn[data-skin="sinal"] .nav .lbl{display:block;position:static;opacity:1;transform:none;background:none;color:inherit;padding:0;font-size:.5rem;letter-spacing:.08em;margin-top:-2px}
+  html.vz-learn[data-skin="sinal"] .nav a{display:flex;flex-direction:column;gap:2px;height:54px;width:60px}
+}
+/* toques maiores no telemóvel */
+@media (max-width:760px){
+  html[data-skin="sinal"] .btn.ib{width:44px;height:44px}
+  html[data-skin="sinal"] .vz-ctx button{width:42px;height:42px}
+  html[data-skin="sinal"] .vz-m{min-height:26px;padding:4px 9px 4px 7px}
+  html[data-skin="sinal"] .vz-pill{min-height:44px}
+  html[data-skin="sinal"] .check{width:30px;height:30px}
+  html[data-skin="sinal"] .titem.sw .swipe{padding:13px 8px}
+}
+/* folha do telemóvel */
+.vz-sheet-wrap{position:relative}
+.vz-sheet-btn{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:52px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);padding:0 18px}
+.vz-sheet-btn .vz-up{margin-left:auto;transform:rotate(90deg);color:var(--ink)}
+.vz-scrim{position:fixed;inset:0;z-index:45;background:rgb(10 9 8 / .35);opacity:0;transition:opacity .3s}
+.vz-scrim.open{opacity:1}
+.vz-sheet{position:fixed;left:0;right:0;bottom:0;z-index:46;max-height:86vh;background:var(--bg);border-radius:14px 14px 0 0;border-top:1px solid var(--line);box-shadow:0 -20px 60px -20px rgb(0 0 0 / .35);display:flex;flex-direction:column;transition:transform .45s cubic-bezier(.16,1,.3,1);padding-bottom:env(safe-area-inset-bottom,0px)}
+.vz-sheet.anim{animation:vzSheetUp .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes vzSheetUp{from{transform:translateY(100%)}to{transform:none}}
+.vz-grip{display:grid;place-items:center;height:30px;cursor:grab;flex:none}
+.vz-grip i{width:44px;height:5px;border-radius:99px;background:var(--line);background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.vz-sheet-body{overflow:auto;padding:4px 14px 24px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.vz-sheet-body .vz-areas{flex-wrap:wrap;overflow:visible;margin:0}
+.vz-sheet-body .panel{box-shadow:none}
+
+@media (prefers-reduced-motion:no-preference){
+  /* visto que se desenha */
+  html[data-skin="sinal"] .check:checked{animation:vzTick .45s cubic-bezier(.34,1.56,.64,1)}
+  html[data-skin="sinal"] .check:checked::after{animation:vzDraw .3s .1s cubic-bezier(.34,1.56,.64,1) backwards}
+  @keyframes vzTick{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  @keyframes vzDraw{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
+  .vz-ticked .t{transition:color .3s,opacity .3s;opacity:.45}
+  /* entrada linha a linha */
+  html.vz-enter .view:not([hidden]) .tlist>li,html.vz-enter .view:not([hidden]) .card,html.vz-enter .view:not([hidden]) .day,html.vz-enter .vz-top>*,html.vz-enter .view:not([hidden]) .panel,html.vz-enter .view:not([hidden]) .nowcard{animation:vzUp .7s cubic-bezier(.16,1,.3,1) both}
+  html.vz-enter .tlist>li:nth-child(2),html.vz-enter .vz-top>*:nth-child(2),html.vz-enter .day:nth-child(2),html.vz-enter .card:nth-child(3){animation-delay:.05s}
+  html.vz-enter .tlist>li:nth-child(3),html.vz-enter .vz-top>*:nth-child(3),html.vz-enter .day:nth-child(3),html.vz-enter .card:nth-child(4){animation-delay:.1s}
+  html.vz-enter .tlist>li:nth-child(4),html.vz-enter .day:nth-child(4),html.vz-enter .card:nth-child(5){animation-delay:.15s}
+  html.vz-enter .tlist>li:nth-child(5),html.vz-enter .day:nth-child(5),html.vz-enter .card:nth-child(6){animation-delay:.2s}
+  html.vz-enter .tlist>li:nth-child(n+6),html.vz-enter .day:nth-child(n+6),html.vz-enter .card:nth-child(n+7){animation-delay:.25s}
+  html.vz-enter .nowcard{animation-delay:.08s}
+  @keyframes vzUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  /* cortina */
+  .vz-curtain{position:fixed;inset:0;z-index:80;background:var(--ink);transform:translateY(100%);pointer-events:none;visibility:hidden}
+  .vz-curtain.go{visibility:visible;animation:vzCurtain .62s cubic-bezier(.77,0,.18,1) both}
+  @keyframes vzCurtain{0%{transform:translateY(100%)}42%,52%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+  /* ▶ → temporizador: o cartão transforma-se no relógio */
+  html[data-skin="sinal"] .vz-now{view-transition-name:vz-hero}
+  html[data-skin="sinal"] .panel.timer{view-transition-name:vz-hero}
+  ::view-transition-group(vz-hero){animation-duration:.6s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+  /* deslizar: volta com salto */
+  html[data-skin="sinal"] .titem.sw .swipe.spring{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+  .vz-areabtn,.btn,.vz-min,.vz-ctx button{transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+  .vz-tools.open .btn{animation:vzPopIn .35s cubic-bezier(.34,1.56,.64,1) both}
+  .vz-tools.open .btn:nth-child(2){animation-delay:.03s}.vz-tools.open .btn:nth-child(3){animation-delay:.06s}.vz-tools.open .btn:nth-child(4){animation-delay:.09s}.vz-tools.open .btn:nth-child(5){animation-delay:.12s}.vz-tools.open .btn:nth-child(6){animation-delay:.15s}
+  @keyframes vzPopIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){.vz-curtain{display:none!important}}
+/* gaveta: rótulos com ícone */
+html[data-skin="sinal"] .drawer .field>label{display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.11em;font-size:var(--cap);font-weight:500;color:var(--muted)}
+html[data-skin="sinal"] .drawer .field>label .ic{width:15px;height:15px;color:var(--ink)}
+html[data-skin="sinal"] .drawer .ttl{font-size:1.6rem;font-weight:500;letter-spacing:-.035em;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;padding:6px 0}
+html[data-skin="sinal"] .drawer .fields{gap:10px 12px}
+html[data-skin="sinal"] .drawer h3 .ic{width:20px;height:20px}
+@media (max-width:760px){html[data-skin="sinal"] .vz-top .fm-toggle{display:none}}
 </style>
 
 <div class="app">
@@ -3361,7 +3452,7 @@ const VZ_I = {
   send: '<path d="M21 3L3 10.5l7 3 3 7z"/><path d="M10 13.5L21 3"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
 };
-const ic = (n, cls) => { const s = document.createElement("span"); s.className = "ic" + (cls ? " " + cls : ""); s.setAttribute("aria-hidden", "true"); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${VZ_I[n] || VZ_I.target}</svg>`; return s; };
+const ic = (n, cls) => { const s = document.createElement("span"); s.className = "ic" + (cls ? " " + cls : ""); s.setAttribute("aria-hidden", "true"); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${VZ_I[n] || VZ_I.target}</svg>`; return s; };
 /* botão só com ícone: o nome fica no title e no aria-label */
 const ib = (n, label, onclick, cls, extra) => h("button", Object.assign({ type: "button", class: "btn ib " + (cls || ""), title: label, "aria-label": label, onclick }, extra || {}), ic(n));
 /* botão com ícone e uma palavra */
@@ -3369,11 +3460,11 @@ const iw = (n, word, label, onclick, cls, extra) => h("button", Object.assign({ 
 
 /* áreas: cada uma com o seu ícone e a sua cor */
 const VZ_AREAS = [
-  [/clinic|consult|medicis/, "tooth", "#2bb3c0"], [/^lab/, "flask", "#8c6cff"], [/curso|formac|estud/, "cap", "#f5a524"],
-  [/reuni/, "users", "#ff7a59"], [/planea|plano|estrat/, "compass", "#3d8bfd"], [/next|accoes|acoes|proxim/, "bolt", "#ff5d73"],
-  [/pessoal|casa|famil/, "user", "#5cb85c"], [/van|camper|viagem/, "van", "#c58b4a"], [/comput/, "laptop", "#6c7a89"]
+  [/clinic|consult|medicis/, "tooth", "#3e7f86"], [/^lab/, "flask", "#6b5aa6"], [/curso|formac|estud/, "cap", "#b5862c"],
+  [/reuni/, "users", "#bd5b3c"], [/planea|plano|estrat/, "compass", "#3f66a3"], [/next|accoes|acoes|proxim/, "bolt", "#b04a58"],
+  [/pessoal|casa|famil/, "user", "#4d7a4c"], [/van|camper|viagem/, "van", "#8a6a45"], [/comput/, "laptop", "#5d6672"]
 ];
-const VZ_POOL = ["#2bb3c0", "#8c6cff", "#f5a524", "#ff7a59", "#3d8bfd", "#ff5d73", "#5cb85c", "#d46fd0"];
+const VZ_POOL = ["#3e7f86", "#6b5aa6", "#b5862c", "#bd5b3c", "#3f66a3", "#b04a58", "#4d7a4c", "#8e5a86"];
 function areaInfo(name) {
   if (!name) return { icon: "target", color: "#9a978f", name: "Sem área" };
   const f = fold(name);
@@ -3382,7 +3473,7 @@ function areaInfo(name) {
   return { icon: "target", color: VZ_POOL[x % VZ_POOL.length], name, letter: name.charAt(0).toUpperCase() };
 }
 function areaDot(t, big) {
-  const a = t && t.list ? areaInfo(t.list) : t && t.source === "pessoal" ? { icon: "user", color: "#5cb85c", name: "Pessoal" } : areaInfo("");
+  const a = t && t.list ? areaInfo(t.list) : t && t.source === "pessoal" ? { icon: "user", color: "#4d7a4c", name: "Pessoal" } : areaInfo("");
   const el = h("span", { class: "vz-area" + (big ? " big" : ""), title: a.name, style: `--c:${a.color}` }, ic(a.icon));
   return el;
 }
@@ -3418,11 +3509,16 @@ taskMeta = function (t) {
 };
 
 /* anel de progresso */
-function ringStat(val, max, icon, label, color, txt) {
+const VZ_RING = {};
+function ringStat(val, max, icon, label, color, txt, key) {
   const p = max ? Math.max(0, Math.min(1, val / max)) : 0, C = 2 * Math.PI * 22;
+  const k = key || icon, p0 = VZ_RING[k] != null ? VZ_RING[k] : (calm() ? p : 0); VZ_RING[k] = p;
   const el = h("div", { class: "vz-ring", title: label, role: "img", "aria-label": label, style: `--c:${color}` });
-  el.innerHTML = `<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="bg"/><circle cx="26" cy="26" r="22" class="fg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - p)).toFixed(1)}"/></svg>`;
-  el.append(h("b", null, txt != null ? txt : String(val)), ic(icon, "rk"));
+  el.innerHTML = `<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="bg"/><circle cx="26" cy="26" r="22" class="fg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - p0)).toFixed(1)}"/></svg>`;
+  const b = h("b", null, txt != null ? txt : String(val));
+  el.append(b, ic(icon, "rk"));
+  if (p0 !== p) requestAnimationFrame(() => requestAnimationFrame(() => { const fg = el.querySelector(".fg"); if (fg) fg.style.strokeDashoffset = (C * (1 - p)).toFixed(1); }));
+  if (!vzBooted.rings && !calm() && typeof val === "number" && val > 0) vzCount(b, val, txt);
   return el;
 }
 
@@ -3519,15 +3615,17 @@ renderHoje = function () {
   if (night && !more) { v.append(nightPanel(), moreToggle("Ver o dia todo")); return; }
 
   const areas = usedAreas();
-  if (full && areas.length) v.append(h("div", { class: "vz-areas defocus", role: "group", "aria-label": "Mostrar só uma área" },
+  const sheet = [], sheetIcons = [];
+  const put = (el, icon) => { if (!el) return; if (mobile) { sheet.push(el); if (icon) sheetIcons.push(icon); } else v.append(el); };
+  if (areas.length && (full || mobile)) put(h("div", { class: "vz-areas defocus", role: "group", "aria-label": "Mostrar só uma área" },
     [["all", null], ...areas.map(a => [a, a])].map(([k, a]) => {
       const info = a ? areaInfo(a) : { icon: "grid", color: "var(--ink)", name: "Tudo" };
       const n = a ? open().filter(t => t.list === a).length : open().length;
       return h("button", { type: "button", class: "vz-areabtn", style: `--c:${info.color}`, "aria-pressed": String(S.hojeArea === k), title: `${info.name} · ${n}`, "aria-label": info.name, onclick: () => { S.hojeArea = k; store.set("hojeArea", k); render(); } }, ic(info.icon), h("span", { class: "nm" }, info.name), n ? h("i", null, String(n)) : null);
-    })));
+    })), S.hojeArea !== "all" ? "grid" : null);
 
-  if (!dd.openedAt && hour >= 5 && hour < 15) v.append(openDayPanel());
-  else if (!dd.closedAt && hour >= 18) v.append(closeLauncher());
+  if (!dd.openedAt && hour >= 5 && hour < 15) put(openDayPanel(), "sunrise");
+  else if (!dd.closedAt && hour >= 18) put(closeLauncher(), "moon");
 
   const grid = h("div", { class: "grid-today" });
   const left = h("div", { class: "stack" }), right = h("div", { class: "stack" });
@@ -3542,7 +3640,7 @@ renderHoje = function () {
     const doneTop = () => { if (calm()) return setDone(top, true); card.classList.add("leaving"); R.vt = true; setTimeout(() => setDone(top, true), 320); };
     const st = top.steps || [], sd = st.filter(s => s.done).length;
     card.append(h("div", { class: "vz-now-h" }, areaDot(top, true), h("span", { class: "vz-why", title: why[1] }, ic(why[0]), h("span", { class: "sr-only" }, why[1])), h("div", { class: "spacer" }),
-        st.length ? ringStat(sd, st.length, "list", `${sd} de ${st.length} passos`, "var(--c)", `${sd}/${st.length}`) : null),
+        st.length ? ringStat(sd, st.length, "list", `${sd} de ${st.length} passos`, "var(--c)", `${sd}/${st.length}`, "steps-" + top.id) : null),
       h("div", { class: "title" }, top.title),
       h("div", { class: "meta" }, taskMeta(top).slice(1).filter(x => !x.classList.contains("vz-steps"))),
       nextStep ? h("div", { class: "vz-next", title: "Próximo passo" }, ic("arrow"), h("span", null, nextStep.t)) : null);
@@ -3577,17 +3675,17 @@ renderHoje = function () {
 
   const slipped = open().filter(t => isSlipped(t) && inArea(t));
   left.append(alertsStrip(late, slipped, S.tasks.filter(needsClarify).length, reviewDue()));
-  left.append(fitPanel());
+  if (mobile) { sheet.push(fitPanel()); sheetIcons.push("hourglass"); } else left.append(fitPanel());
 
   const doneList = S.tasks.filter(t => t.doneDay === todayStr());
-  const short = mobile && !more;
+  const short = mobile;
   const todayList = short ? list.slice(1, 4) : list.slice(0, 12);
   left.append(h("div", { class: "panel defocus vz-list" },
     h("div", { class: "panel-h" }, ic("list", "big"), h("span", { class: "vz-count" }, String(list.length)), h("div", { class: "spacer" }), h("a", { class: "btn ib ghost", href: "#quadro", title: "Ver quadro", "aria-label": "Ver quadro" }, ic("board"))),
     todayList.length ? h("ul", { class: "tlist" }, todayList.map(taskItem)) : h("p", { class: "vz-empty" }, ic("check"), list.length ? "Só a de cima." : "Nada para hoje."),
     doneList.length && !short ? h("details", { class: "vz-donelist" }, h("summary", { title: `${doneList.length} feitas hoje` }, ic("check"), h("b", null, String(doneList.length))), h("ul", { class: "tlist" }, doneList.map(taskItem))) : null));
 
-  if (full) {
+  if (full || mobile) {
     right.append(timelinePanel(now));
     const wk = currentWeek();
     if (wk && wk.outcomes && wk.outcomes.some(o => o.text)) right.append(h("div", { class: "panel defocus vz-outcomes" },
@@ -3598,8 +3696,31 @@ renderHoje = function () {
       }))));
     right.append(remindPanel());
   }
-  if (mobile) v.append(h("button", { class: "btn ghost vz-moreday", type: "button", "aria-expanded": String(more), title: more ? "Mostrar menos" : "Régua do dia e o resto", onclick: () => { S.hojeMore = !S.hojeMore; render({ vt: true }); } }, ic(more ? "x" : "clock"), ic(more ? "left" : "dots")));
+  if (mobile) {
+    sheetIcons.push("clock");
+    sheet.push(...right.children);
+    right.remove();
+    v.append(vzSheet(sheet, [...new Set(sheetIcons)]));
+  }
 };
+/* folha que sobe de baixo (telemóvel): o resto do dia fica aqui, fora do caminho */
+function vzSheet(items, icons) {
+  const open = !!S.sheet;
+  const shut = () => { S.sheet = false; render(); };
+  const body = h("div", { class: "vz-sheet-body" }, items);
+  const grip = h("div", { class: "vz-grip", "aria-hidden": "true" }, h("i"));
+  const panel = h("div", { class: "vz-sheet" + (open ? " open" : "") + (S.sheetAnim ? " anim" : ""), role: "dialog", "aria-modal": "true", "aria-label": "Resto do dia", hidden: !open }, grip, body);
+  S.sheetAnim = false;
+  let y0 = null, dy = 0;
+  grip.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; dy = 0; panel.style.transition = "none"; }, { passive: true });
+  grip.addEventListener("touchmove", e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); panel.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  grip.addEventListener("touchend", () => { panel.style.transition = ""; panel.style.transform = ""; if (dy > 90) shut(); y0 = null; });
+  grip.addEventListener("click", shut);
+  const scrim = h("div", { class: "vz-scrim" + (open ? " open" : ""), hidden: !open, onclick: shut });
+  const btn = h("button", { type: "button", class: "vz-sheet-btn", "aria-expanded": String(open), title: "Resto do dia: régua, tenho X min, áreas", onclick: () => { S.sheet = true; S.sheetAnim = true; render(); } },
+    icons.map(n => ic(n)), h("span", { class: "vz-up", "aria-hidden": "true" }, ic("left")));
+  return h("div", { class: "vz-sheet-wrap" }, btn, scrim, panel);
+}
 
 /* ---------- passagem geral: botões de texto viram ícones, explicações viram (i) ---------- */
 const VZ_BTN = [
@@ -3614,7 +3735,7 @@ const VZ_BTN = [
   [/^Copiar/, "copy", ""], [/^Criar rascunho/, "send", "Rascunho"], [/^Mostrar menos$/, "x", ""], [/^Amanhã$/, "arrow", ""], [/^Outro dia$/, "cal", ""],
   [/^Algum dia$/, "layers", ""], [/^Afinal fiz$/, "check", ""], [/^Combinado$/, "check", "Combinado"], [/^Afinal faço agora$/, "play", ""],
   [/^Só passar para amanhã$/, "arrow", ""], [/^Fazer 5 min agora$/, "play", "5′"], [/^Dar dia e hora$/, "cal", ""], [/^Pausa$|^Pausa de 5/, "pause", ""],
-  [/^Saltar a pausa$/, "right", ""], [/^Recomeçar$|^Reiniciar$/, "refresh", ""], [/^Tentar outra vez$/, "refresh", ""]
+  [/^Saltar a pausa$/, "right", ""], [/^Começar 2 min$/, "play", "2′"], [/^Partir com IA$/, "cut", "IA"], [/^Criar lembrete$/, "bell", ""], [/^Ecrã inteiro$/, "expand", ""], [/^Encontrar o que precisa de ação$/, "spark", ""], [/^Recomeçar$|^Reiniciar$/, "refresh", ""], [/^Tentar outra vez$/, "refresh", ""]
 ];
 const VZ_FILTER = { "Tudo": ["grid"], "Todas": ["grid"], "Pessoal": ["user"], "Trabalho": ["brief"], "Email": ["mail"], "Instagram": ["camera"], "Medicis": ["tooth"] };
 const VZ_COL = { "Por arrumar": "inbox", "A fazer": "list", "Em curso": "play", "À espera": "hourglass", "Feito": "check" };
@@ -3647,12 +3768,11 @@ function vzIconize(root) {
     const dh = d.querySelector(".dh"); if (dh && n) dh.append(h("span", { class: "vz-load", title: `${n} coisas` }, Array.from({ length: Math.min(n, 6) }, () => h("i"))));
   }
   /* explicações: escondidas atrás de um (i) */
-  for (const p of root.querySelectorAll(".view p.muted, .view .panel-h > span.muted, .view .row > span.muted, .view p.notice:not(.err), .view .why, .timer + .panel > p.muted")) {
-    if (p.dataset.vz || p.closest(".drawer,.vz-keep,.nowcard .nudge,.vz-pop")) continue;
+  for (const p of root.querySelectorAll(".view p.muted, .view .panel-h > span.muted, .view .row > span.muted, .view p.notice:not(.err), .view .why, .timer + .panel > p.muted, .drawer p.muted, .drawer > .notice, .drawer .toggle-row .muted, .drawer .skin-card .muted")) {
+    if (p.dataset.vz || p.closest(".vz-keep,.nowcard .nudge,.vz-pop,.vz-sheet-keep")) continue;
     p.dataset.vz = "1";
     const txt = p.textContent.trim(); if (!txt) continue;
-    const btn = h("button", { type: "button", class: "vz-info", title: txt, "aria-label": "Mais informação", "aria-expanded": "false", onclick: () => { const o = p.classList.toggle("vz-show"); btn.setAttribute("aria-expanded", String(o)); } }, ic("info"));
-    p.classList.add("vz-tip"); p.before(btn);
+    p.classList.add("vz-tip");
   }
 }
 let vzQ = 0;
@@ -3686,6 +3806,97 @@ function applyScene() {
   const r = document.documentElement, k = sceneNow();
   if (k !== sceneCur) { sceneCur = k; r.dataset.scene = k; r.dataset.tone = SCENES[k].tone; }
 }
+/* ---------- Sinal 2: ajuda única, nomes nos primeiros dias, movimento ---------- */
+const vzBooted = { rings: false };
+setTimeout(() => { vzBooted.rings = true; }, 2500);
+function vzCount(b, val, txt) {
+  const suf = txt != null ? String(txt).replace(/^[\d]+/, "") : "";
+  const t0 = performance.now(), D = 900;
+  const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(val * e) + suf; if (k < 1) requestAnimationFrame(step); };
+  b.textContent = "0" + suf; requestAnimationFrame(step);
+}
+/* um só "?" na barra de cima: mostra as explicações escondidas do ecrã atual */
+(() => {
+  const b = h("button", { type: "button", class: "skin-btn vz-help", id: "vzHelp", title: "Ajuda: mostrar as explicações deste ecrã", "aria-label": "Ajuda", "aria-pressed": "false",
+    onclick: () => { const on = document.documentElement.classList.toggle("vz-helpon"); b.setAttribute("aria-pressed", String(on)); } }, h("b", null, "?"));
+  $("#capture").insertBefore(b, $("#skinBtn"));
+  addEventListener("hashchange", () => { document.documentElement.classList.remove("vz-helpon"); b.setAttribute("aria-pressed", "false"); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && S.sheet) { S.sheet = false; render(); } });
+})();
+/* primeiros 10 dias: os ícones mostram o nome */
+(() => {
+  let first = store.get("vzFirst", null); if (!first) { first = Date.now(); store.set("vzFirst", first); }
+  if (Date.now() - first < 10 * 864e5) document.documentElement.classList.add("vz-learn");
+})();
+/* gaveta de edição: rótulos com ícone e palavras curtas */
+const VZ_FIELD = { "Estado": ["list", "Estado"], "Área": ["grid", "Área"], "Quando faço": ["cal", "Quando"], "Hora": ["clock", "Hora"], "Prazo real": ["flag", "Prazo"], "Repetir": ["repeat", "Repete"],
+  "Duração estimada": ["timer", "Duração"], "Prioridade": ["flame", "Prioridade"], "Contexto": ["globe", "Onde estou"], "Onde": ["pin", "Sítio"], "Origem": ["inbox", "Origem"], "Tipo": ["note", "Tipo"],
+  "Notas": ["note", "Notas"], "À espera de": ["hourglass", "Quem"], "Cobrar em": ["bell", "Cobrar"], "Dia": ["cal", "Dia"] };
+new MutationObserver(() => {
+  for (const l of document.querySelectorAll(".drawer .field > label:not([data-vz]), .nudge .field > label:not([data-vz])")) {
+    l.dataset.vz = "1"; const m = VZ_FIELD[l.textContent.trim()]; if (!m) continue;
+    l.title = l.textContent.trim(); l.replaceChildren(ic(m[0]), h("span", null, m[1]));
+  }
+  for (const x of document.querySelectorAll(".drawer h3:not([data-vz])")) { x.dataset.vz = "1"; if (/Passos/.test(x.textContent)) x.replaceChildren(ic("cut"), h("span", { class: "sr-only" }, x.textContent)); }
+}).observe($("#drawerHost"), { childList: true, subtree: true });
+
+/* entrada: as linhas sobem uma a uma */
+function vzEnter() {
+  if (calm()) return;
+  const r = document.documentElement; r.classList.remove("vz-enter"); void r.offsetWidth; r.classList.add("vz-enter");
+  clearTimeout(vzEnter.t); vzEnter.t = setTimeout(() => r.classList.remove("vz-enter"), 1400);
+}
+vzEnter();
+/* cortina entre vistas; do ▶ para o temporizador o cartão transforma-se (view transition) */
+const vzCurtain = h("div", { class: "vz-curtain", "aria-hidden": "true" }); document.body.append(vzCurtain);
+window.removeEventListener("hashchange", route);
+route = function () {
+  const v = location.hash.slice(1); const nv = VIEWS.includes(v) ? v : "hoje"; const prev = S.view, changed = nv !== prev; S.view = nv; R.top = true;
+  const hero = changed && S.loaded && nv === "foco" && prev === "hoje";
+  const cut = changed && S.loaded && !hero && prev && !calm() && grp(nv) !== grp(prev);
+  if (cut) {
+    vzCurtain.classList.remove("go"); void vzCurtain.offsetWidth; vzCurtain.classList.add("go");
+    setTimeout(() => { renderNow(); window.scrollTo(0, 0); vzEnter(); }, 260);
+    return;
+  }
+  render({ vt: hero || (changed && S.loaded && grp(nv) === grp(prev)) }); window.scrollTo(0, 0); if (changed) vzEnter();
+};
+window.addEventListener("hashchange", route);
+/* deslizar com resistência e um pequeno salto no fim */
+addSwipe = function (li, t) {
+  const inner = li.firstChild; let x0 = 0, y0 = 0, dx = 0, mode = null, timer = null;
+  const ease = d => { const a = Math.abs(d), s = Math.sign(d); return s * (a <= 90 ? a : 90 + (a - 90) * .35); };
+  const reset = () => { inner.classList.add("spring"); inner.style.transform = ""; li.removeAttribute("data-dir"); li.classList.remove("swiping"); setTimeout(() => inner.classList.remove("spring"), 500); };
+  li.addEventListener("touchstart", e => {
+    if (e.target.closest("input,button,a")) return;
+    const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; dx = 0; mode = "pending";
+    timer = setTimeout(() => { if (mode === "pending") { mode = "hold"; li.dataset.noclick = "1"; li.classList.add("held"); navigator.vibrate?.(12); setTimeout(() => li.classList.remove("held"), 400); startFocus(t, 2); } }, 550);
+  }, { passive: true });
+  li.addEventListener("touchmove", e => {
+    if (!mode || mode === "hold" || mode === "scroll") return;
+    const p = e.touches[0], mx = p.clientX - x0, my = p.clientY - y0;
+    if (mode === "pending" && (Math.abs(mx) > 8 || Math.abs(my) > 8)) { clearTimeout(timer); mode = Math.abs(mx) > Math.abs(my) * 1.3 ? "swipe" : "scroll"; li.classList.toggle("swiping", mode === "swipe"); }
+    if (mode !== "swipe") return;
+    e.preventDefault(); dx = mx;
+    inner.style.transform = `translateX(${ease(dx)}px)`;
+    li.dataset.dir = dx > 0 ? "right" : "left";
+    const armed = Math.abs(dx) > 90; if (armed && !li.classList.contains("armed")) navigator.vibrate?.(8);
+    li.classList.toggle("armed", armed);
+  }, { passive: false });
+  li.addEventListener("touchend", () => {
+    clearTimeout(timer);
+    if (mode === "swipe") {
+      li.dataset.noclick = "1"; setTimeout(() => delete li.dataset.noclick, 350);
+      if (dx > 90) { inner.style.transform = "translateX(110%)"; setTimeout(() => collapse(li).then(() => setDone(t, true)), 160); }
+      else if (dx < -90) { inner.style.transform = "translateX(-110%)"; setTimeout(() => snooze(t), 180); }
+      else reset();
+    }
+    mode = null; li.classList.remove("armed");
+  });
+  li.addEventListener("touchcancel", () => { clearTimeout(timer); mode = null; reset(); });
+};
+/* marcar como feita: o visto desenha-se antes de a linha encolher */
+document.addEventListener("change", e => { const c = e.target; if (c.matches && c.matches("input.check") && c.checked) { const li = c.closest("li,label"); if (li) li.classList.add("vz-ticked"); } }, true);
 /* ---------- navegação: 5 destinos, secções agrupadas ---------- */
 const GRP = { clarificar: "quadro", revisao: "semana" };
 const grp = v => GRP[v] || v;
