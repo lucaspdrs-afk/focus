@@ -1,6 +1,6 @@
 // Focus: funciona sem rede. A página vem sempre da rede quando há ligação (assim recebes logo as atualizações) e da cache quando não há.
 // Só guarda ficheiros deste site; os pedidos ao servidor de sincronização nunca ficam em cache.
-const C = "focus-v4";
+const C = "focus-v5";
 const CORE = ["./", "index.html", "sync.js", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
