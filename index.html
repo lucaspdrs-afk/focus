@@ -1317,7 +1317,8 @@ html[data-sky] .rail .foot{color:rgb(255 255 255 / .75)}
 
 /* mudança de separador: dissolve e sobe, sem cortina */
 html.sky-nav .view:not([hidden]){view-transition-name:vz-page}
-::view-transition-group(vz-page){animation:none}
+::view-transition-group(vz-page){animation-duration:.5s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+::view-transition-old(vz-page),::view-transition-new(vz-page){width:100%;height:100%;object-fit:none;object-position:top center}
 ::view-transition-old(vz-page){animation:skyOut .2s cubic-bezier(.4,0,1,1) both}
 ::view-transition-new(vz-page){animation:skyIn .52s cubic-bezier(.16,1,.3,1) .06s both}
 @keyframes skyOut{to{opacity:0;transform:translateY(-8px);filter:blur(6px)}}
