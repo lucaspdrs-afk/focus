@@ -1315,15 +1315,11 @@ html[data-sky][data-skin="sinal"] .nav a[aria-current="page"]{background:var(--i
 html[data-sky][data-skin="sinal"] .rail{background:transparent;border:0}
 html[data-sky] .rail .foot{color:rgb(255 255 255 / .75)}
 
-/* mudança de separador: dissolve e sobe, sem cortina */
-html.sky-nav .view:not([hidden]){view-transition-name:vz-page}
-::view-transition-group(vz-page){animation-duration:.5s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
-::view-transition-old(vz-page),::view-transition-new(vz-page){width:100%;height:100%;object-fit:none;object-position:top center}
-::view-transition-old(vz-page){animation:skyOut .2s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(vz-page){animation:skyIn .52s cubic-bezier(.16,1,.3,1) .06s both}
-@keyframes skyOut{to{opacity:0;transform:translateY(-8px);filter:blur(6px)}}
-@keyframes skyIn{from{opacity:0;transform:translateY(14px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
-html.sky-nav::view-transition-old(root),html.sky-nav::view-transition-new(root){animation-duration:.3s}
+/* mudança de separador: a página nova aparece por cima da antiga, a desfocar-se para nítida.
+   Sem grupos com nome: no Safari deslocavam a vista para a esquerda. */
+html.sky-nav::view-transition-old(root){animation:none;opacity:1;mix-blend-mode:normal}
+html.sky-nav::view-transition-new(root){animation:skyIn .45s cubic-bezier(.16,1,.3,1) both;mix-blend-mode:normal}
+@keyframes skyIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
 html[data-sky][data-skin="sinal"] .rail{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 html[data-sky][data-skin="sinal"] .rail .nav{border-radius:999px}
 html[data-sky][data-skin="sinal"] .vz-areabtn{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:4px 12px 4px 4px}
