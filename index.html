@@ -1343,6 +1343,15 @@ html[data-sky][data-skin="sinal"] .nav .badge[hidden]{display:none}
   html.vz-learn[data-sky][data-skin="sinal"] .nav svg{width:20px;height:20px}
 }
 
+
+/* Agenda: todos os calendários na Semana */
+.cal-chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.cal-chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.74rem;padding:4px 10px 4px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);cursor:pointer;transition:opacity .25s}
+.cal-chip i{width:8px;height:8px;border-radius:50%;background:var(--cc)}
+.cal-chip.off{opacity:.45}.cal-chip.off i{background:transparent;box-shadow:inset 0 0 0 1.4px var(--cc)}
+.day .item.e{display:block;text-decoration:none;color:inherit;border-left:3px solid var(--cc,var(--line));background:color-mix(in srgb,var(--cc,var(--now)) 13%,transparent)!important}
+.day .item.e.ad{font-size:.74rem;padding:3px 7px;border-left-width:0;border-radius:999px!important;background:color-mix(in srgb,var(--cc,var(--now)) 22%,transparent)!important}
+.day .item.e:hover{background:color-mix(in srgb,var(--cc,var(--now)) 22%,transparent)!important}
 </style>
 
 <div class="app">
@@ -1644,25 +1653,53 @@ function mcpMsg(e, server) {
 }
 const needsPermission = e => ["not_in_manifest", "approval_required", "consent_required"].includes(e && e.code);
 
+const calApi = () => S.mcp || S.calProxy || null;
+const CAL_COLORS = ["#7d93c4", "#d4876c", "#86a888", "#ad8cc0", "#c6a04c", "#6aa6ad", "#c27a95"];
+function calName(c) {
+  const n = (c.summaryOverride || c.summary || c.id || "").trim();
+  if (/holiday|feriad/i.test(c.id + n)) return "Feriados";
+  if (n.includes("@")) { const w = n.split("@")[0].split(/[._]/)[0]; return w.charAt(0).toUpperCase() + w.slice(1); }
+  return n.split("_")[0].trim() || n;
+}
+async function loadCals(force) {
+  if (S.cals && !force) return S.cals;
+  try {
+    const r = await calApi().callTool("Google Calendar", "list_calendars", { pageSize: 100 }, { cache: { staleTime: 3600000, gcTime: 86400000, refresh: !!force } });
+    const list = ((r.payload || {}).calendars || []).filter(c => !c.hidden && !c.deleted && c.selected !== false);
+    S.cals = list.map((c, i) => ({ id: c.id, name: calName(c), color: CAL_COLORS[i % CAL_COLORS.length] }));
+  } catch (e) { S.cals = null; }
+  if (!S.cals || !S.cals.length) S.cals = [{ id: "", name: "Calendário", color: CAL_COLORS[0] }];
+  return S.cals;
+}
+const niceTitle = t => { t = (t || "").trim(); return t && t === t.toUpperCase() && /[A-ZÀ-Ý]{3}/.test(t) ? t.toLowerCase().replace(/(^|[\s\-'(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : t; };
 async function loadEvents(startD, days, force) {
   const key = ymd(startD) + "+" + days;
-  if (!S.mcp) return;
+  if (!calApi()) return;
   try {
-    const res = await S.mcp.callTool("Google Calendar", "list_events",
-      { startTime: localIso(startD), endTime: localIso(addDays(startD, days)), orderBy: "startTime", pageSize: 100 },
-      { cache: { staleTime: 120000, gcTime: 600000, refresh: !!force } });
-    const p = res.payload || {};
-    S.events[key] = (p.events || []).filter(e => e.status !== "cancelled").map(e => {
-      const allDay = !!(e.start && e.start.date && !e.start.dateTime);
-      const s = allDay ? parseYmd(e.start.date) : new Date(e.start && e.start.dateTime);
+    const cals = await loadCals(force);
+    const rs = await Promise.allSettled(cals.map(c => calApi().callTool("Google Calendar", "list_events",
+      Object.assign({ startTime: localIso(startD), endTime: localIso(addDays(startD, days)), orderBy: "startTime", pageSize: 250 }, c.id ? { calendarId: c.id } : {}),
+      { cache: { staleTime: 120000, gcTime: 600000, refresh: !!force } }).then(res => ({ c, res }))));
+    const ok = rs.filter(r => r.status === "fulfilled").map(r => r.value);
+    if (!ok.length) throw rs[0].reason;
+    const seen = new Set(), out = [];
+    for (const { c, res } of ok) if (c.id.includes("@") && !/calendar\.google\.com$/.test(c.id) && (res.payload || {}).accessRole === "owner") c.name = "Pessoal";
+    for (const { c, res } of ok) for (const e of ((res.payload || {}).events || [])) {
+      if (e.status === "cancelled" || !e.start) continue;
+      const allDay = !!(e.start.date && !e.start.dateTime);
+      const s = allDay ? parseYmd(e.start.date) : new Date(e.start.dateTime);
       const en = allDay ? parseYmd(e.end.date) : new Date(e.end && e.end.dateTime);
-      return { id: e.id, title: e.summary || "(sem título)", start: s, end: en, allDay, link: safeUrl(e.htmlLink) };
-    });
+      const title = niceTitle(e.summary) || "(sem título)", k = title.toLowerCase() + "|" + s.getTime();
+      if (seen.has(k)) continue; seen.add(k);
+      out.push({ id: e.id, title, start: s, end: en, allDay, link: safeUrl(e.htmlLink), cal: c.id, calName: c.name, color: c.color });
+    }
+    out.sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
+    S.events[key] = out;
     delete S.eventsErr[key];
   } catch (e) { S.eventsErr[key] = e; }
   render();
 }
-const eventsFor = (startD, days) => S.events[ymd(startD) + "+" + days];
+const eventsFor = (startD, days) => { const l = S.events[ymd(startD) + "+" + days]; if (!l) return l; const off = S.prefs.calsOff || []; return off.length ? l.filter(e => !off.includes(e.cal)) : l; };
 
 /* ---------- avisos no iPhone via Google Calendar ---------- */
 const syncTimers = {};
@@ -2013,7 +2050,7 @@ function timelinePanel(now) {
   const panel = h("div", { class: "panel defocus" }, h("div", { class: "panel-h" }, h("h2", null, "Régua do dia"), h("div", { class: "spacer" }),
     h("button", { class: "btn primary sm", onclick: e => planDay(e.currentTarget) }, plan ? "Replanear a partir de agora" : "Planear o meu dia"),
     h("button", { class: "btn ghost sm", type: "button", onclick: () => loadEvents(d0, 1, true) }, "Atualizar")));
-  if (!S.mcp) panel.append(h("p", { class: "notice", style: "margin-bottom:8px" }, "Sem ligação ao Google Calendar nesta vista: só aparecem as tarefas com hora."));
+  if (!calApi()) panel.append(h("p", { class: "notice", style: "margin-bottom:8px" }, "Sem ligação ao Google Calendar nesta vista: só aparecem as tarefas com hora."));
   else if (err) panel.append(connErr(err, "Google Calendar", () => loadEvents(d0, 1, true)));
   if (plan && plan.intro) panel.append(h("p", { class: "muted", style: "font-size:.88rem;margin-bottom:8px" }, plan.intro));
   const pend = plan ? plan.blocks.filter(b => !b.added && blockTimes(b).end > new Date()) : [];
@@ -2301,7 +2338,7 @@ function slotSuggestions(t) {
   const now = new Date(), out = [];
   const tm = addDays(now, 1); tm.setHours(0, 0, 0, 0);
   const t2 = addDays(now, 2); t2.setHours(0, 0, 0, 0);
-  if (S.mcp && !eventsFor(tm, 1) && !S.eventsErr[ymd(tm) + "+1"] && !S._tmLoading) { S._tmLoading = 1; loadEvents(tm, 1).finally(() => S._tmLoading = 0); }
+  if (calApi() && !eventsFor(tm, 1) && !S.eventsErr[ymd(tm) + "+1"] && !S._tmLoading) { S._tmLoading = 1; loadEvents(tm, 1).finally(() => S._tmLoading = 0); }
   const mk = (base, H, M, label) => { const d = new Date(base); d.setHours(H, M, 0, 0); return { d, label }; };
   if (now.getHours() < 19) { const H = Math.max(now.getHours() + 2, 9); if (H <= 20) out.push(mk(now, H, 0, "Hoje")); }
   out.push(mk(tm, 8, 30, "Amanhã"), mk(tm, 14, 0, "Amanhã"));
@@ -2406,7 +2443,7 @@ async function planDay(btn) {
   busy(btn, true, "A planear…");
   try {
     const d0 = new Date(); d0.setHours(0, 0, 0, 0);
-    if (!eventsFor(d0, 1) && S.mcp) await loadEvents(d0, 1);
+    if (!eventsFor(d0, 1) && calApi()) await loadEvents(d0, 1);
     const evs = (eventsFor(d0, 1) || []).filter(e => !e.allDay).map(e => `${hm(e.start)}-${hm(e.end)} ${e.title}`);
     const picks = dayDoc().picks || [], frog = frogId(), wk = currentWeek();
     const tasks = ranked().filter(t => !isWaiting(t)).slice(0, 15).map(t => ({ id: t.id, title: t.title, minutes: realMin(t), priority: t.priority, due: t.due || null, deadline: t.deadline || null, time: t.time || null, lateDeadline: isLate(t), chosenToday: picks.includes(t.id), frog: t.id === frog, area: t.list || null, where: t.where || null }));
@@ -2662,13 +2699,13 @@ function renderRevisao() {
   }
   if (step === 4) {
     const d0 = new Date(); d0.setHours(0, 0, 0, 0);
-    if (S.mcp && !eventsFor(d0, 14) && !S.eventsErr[ymd(d0) + "+14"] && !S._rvLoading) { S._rvLoading = 1; loadEvents(d0, 14).finally(() => S._rvLoading = 0); }
+    if (calApi() && !eventsFor(d0, 14) && !S.eventsErr[ymd(d0) + "+14"] && !S._rvLoading) { S._rvLoading = 1; loadEvents(d0, 14).finally(() => S._rvLoading = 0); }
     const evs = (eventsFor(d0, 14) || []).filter(e => !e.allDay || true);
     const dls = open().filter(t => t.deadline && daysTo(t.deadline) <= 14).sort((a, b) => a.deadline.localeCompare(b.deadline));
     const byDay = {}; for (const e of evs) { const k = ymd(e.start); (byDay[k] = byDay[k] || []).push(e); }
     P.append(h("h2", null, "As próximas duas semanas"), h("p", { class: "muted" }, "Olha para o calendário: alguma consulta, curso ou reunião pede preparação? Cria a tarefa agora, na barra de cima."),
       dls.length ? h("div", null, h("div", { class: "eyebrow", style: "margin-bottom:6px" }, "Prazos"), h("ul", { class: "tlist" }, dls.map(taskItem))) : null,
-      !S.mcp ? h("p", { class: "notice" }, "Sem ligação ao Google Calendar nesta vista.") : S.eventsErr[ymd(d0) + "+14"] ? connErr(S.eventsErr[ymd(d0) + "+14"], "Google Calendar", () => loadEvents(d0, 14, true)) : !eventsFor(d0, 14) ? h("p", { class: "muted" }, "A ler o calendário…") :
+      !calApi() ? h("p", { class: "notice" }, "Sem ligação ao Google Calendar nesta vista.") : S.eventsErr[ymd(d0) + "+14"] ? connErr(S.eventsErr[ymd(d0) + "+14"], "Google Calendar", () => loadEvents(d0, 14, true)) : !eventsFor(d0, 14) ? h("p", { class: "muted" }, "A ler o calendário…") :
         h("div", { style: "display:flex;flex-direction:column;gap:8px" }, Object.keys(byDay).sort().map(k => h("div", null, h("div", { class: "eyebrow" }, fmtDay(k)),
           h("ul", { class: "agenda" }, byDay[k].map(e => h("li", { class: "ev" }, h("span", { class: "when" }, e.allDay ? "Dia todo" : hm(e.start)), h("span", null, e.title))))))), nav());
   }
@@ -2797,7 +2834,7 @@ function renderSemana() {
   const v = $("#v-semana"); v.replaceChildren();
   const ws = weekStart();
   const we = addDays(ws, 6);
-  if (S.mcp && !eventsFor(ws, 7) && !S.eventsErr[ymd(ws) + "+7"] && !S._wkLoading?.[ymd(ws)]) { S._wkLoading = { ...(S._wkLoading || {}), [ymd(ws)]: 1 }; loadEvents(ws, 7); }
+  if (calApi() && !eventsFor(ws, 7) && !S.eventsErr[ymd(ws) + "+7"] && !S._wkLoading?.[ymd(ws)]) { S._wkLoading = { ...(S._wkLoading || {}), [ymd(ws)]: 1 }; loadEvents(ws, 7); }
   v.append(h("div", { class: "row", style: "margin-bottom:14px" }, h("h1", null, "Semana"),
     h("span", { class: "muted" }, `${ws.getDate()} ${MES[ws.getMonth()]} – ${we.getDate()} ${MES[we.getMonth()]}`), h("div", { class: "spacer" }),
     h("button", { class: "btn sm", onclick: () => { S.weekOffset--; render(); } }, "← Anterior"),
@@ -2806,8 +2843,14 @@ function renderSemana() {
     h("button", { class: "btn ghost sm", onclick: () => loadEvents(ws, 7, true) }, "Atualizar")));
   const err = S.eventsErr[ymd(ws) + "+7"];
   if (err) v.append(connErr(err, "Google Calendar", () => loadEvents(ws, 7, true)));
-  else if (!S.mcp) v.append(h("p", { class: "notice", style: "margin-bottom:12px" }, "Sem ligação ao Google Calendar nesta vista: só aparecem as tarefas."));
-  const evs = eventsFor(ws, 7) || [];
+  else if (!calApi()) v.append(h("p", { class: "notice", style: "margin-bottom:12px" }, "Sem ligação ao Google Calendar nesta vista: só aparecem as tarefas."));
+  if (S.cals && S.cals.length > 1) {
+    const off = S.prefs.calsOff || [];
+    v.append(h("div", { class: "cal-chips vz-keep" }, S.cals.map(c => h("button", { type: "button", class: "cal-chip" + (off.includes(c.id) ? " off" : ""), style: `--cc:${c.color}`, title: off.includes(c.id) ? "Mostrar" : "Esconder",
+      onclick: () => { const o = S.prefs.calsOff || []; savePrefs({ calsOff: o.includes(c.id) ? o.filter(x => x !== c.id) : [...o, c.id] }); render(); } }, h("i"), c.name))));
+  }
+  const remIds = new Set(S.tasks.map(t => t.calEventId).filter(Boolean));
+  const evs = (eventsFor(ws, 7) || []).filter(e => !remIds.has(e.id));
   const grid = h("div", { class: "week" });
   for (let i = 0; i < 7; i++) {
     const d = addDays(ws, i), ds = ymd(d);
@@ -2817,7 +2860,7 @@ function renderSemana() {
       h("div", { class: "dh" }, h("b", null, String(d.getDate())), h("span", { class: "muted" }, DOW_S[d.getDay()])));
     col.addEventListener("dragover", e => e.preventDefault());
     col.addEventListener("drop", e => { e.preventDefault(); const t = S.tasks.find(x => x.id === e.dataTransfer.getData("text/plain")); if (t) { t.due = ds; if (t.status === "inbox") t.status = "todo"; saveTask(t); } });
-    for (const e of dayEvs) col.append(h("div", { class: "item e" }, h("span", { class: "tm" }, e.allDay ? "Dia todo" : `${hm(e.start)}–${hm(e.end)}`), e.title));
+    for (const e of dayEvs) col.append(h(e.link ? "a" : "div", { class: "item e" + (e.allDay ? " ad" : ""), href: e.link || null, target: e.link ? "_blank" : null, rel: "noopener", title: e.calName || "", style: e.color ? `--cc:${e.color}` : null }, e.allDay ? null : h("span", { class: "tm" }, `${hm(e.start)}–${hm(e.end)}`), e.title));
     for (const t of dayTasks) {
       const it = h("div", { class: "item t", draggable: "true", style: `border-left-color:var(--src-${SOURCES[t.source] ? t.source : "pessoal"})`, onclick: () => openDrawer(t) }, t.time ? h("span", { class: "tm" }, t.time) : null, t.title);
       it.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", t.id));
@@ -3263,8 +3306,46 @@ function backupPanel() {
     h("div", { class: "field" }, h("label", null, "O teu nome (para a saudação)"), h("input", { value: S.prefs.name || "", placeholder: "Ex.: Ana", onchange: e => { savePrefs({ name: e.target.value.trim() }); render(); } })),
     h("b", null, "Os teus dados"),
     syncSection(),
+    calSection(),
     h("p", { class: "muted", style: "font-size:.8rem" }, S.db ? `${S.tasks.length} tarefas, iguais em todos os aparelhos ligados. Também podes guardar uma cópia.` : `Ficam guardados só neste aparelho (${S.tasks.length} tarefas). Faz uma cópia de vez em quando para não as perderes.`),
     h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", onclick: exportJson }, "Guardar cópia"), h("button", { class: "btn sm", type: "button", onclick: () => file.click() }, "Importar cópia"), file));
+}
+
+/* ---------- Google Calendar pelo servidor (só leitura) ---------- */
+const GCAL = { status: null, busy: false };
+async function startCalProxy() {
+  const F = window.FocusSync; if (!F || !F.enabled()) return;
+  try { GCAL.status = await F.api("/google/status"); } catch (e) { GCAL.status = null; return; }
+  if (!GCAL.status.linked) { S.calProxy = null; return; }
+  const iso = v => new Date(v).toISOString();
+  S.calProxy = { callTool: async (srv, tool, args) => {
+    if (srv === "Google Calendar" && tool === "list_calendars") return { payload: await F.api("/google/calendars") };
+    if (srv === "Google Calendar" && tool === "list_events") {
+      const q = new URLSearchParams({ calendarId: args.calendarId || "primary", timeMin: iso(args.startTime), timeMax: iso(args.endTime) });
+      return { payload: await F.api("/google/events?" + q) };
+    }
+    throw Object.assign(new Error("indisponível nesta versão"), { code: "not_granted" });
+  } };
+  S.events = {}; S.eventsErr = {}; S.cals = null; S._wkLoading = {};
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); loadEvents(d0, 1);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && GCAL.waiting) { GCAL.waiting = false; startCalProxy().then(() => { if (S.calProxy) toast("Google Calendar ligado."); render(); }); } });
+function calSection() {
+  const F = window.FocusSync; if (!F || !F.enabled()) return null;
+  const st = GCAL.status;
+  const link = async e => {
+    const b = e.currentTarget; busy(b, true, "A abrir o Google…");
+    try { const r = await F.api("/google/link", { method: "POST" }); GCAL.waiting = true; const w = window.open(r.url, "_blank"); if (!w) location.href = r.url; }
+    catch (err) { toast(err.message || String(err)); }
+    busy(b, false);
+  };
+  const unlink = async () => { if (!confirm("Desligar o Google Calendar? A Semana deixa de mostrar os eventos.")) return; try { await F.api("/google/unlink", { method: "POST" }); } catch {} await startCalProxy(); render(); };
+  return h("div", { class: "field" },
+    h("b", null, "Google Calendar"),
+    h("p", { class: "muted", style: "font-size:.8rem" }, !st ? "Não consegui saber se está ligado. Confirma a rede." : st.linked ? "Ligado: a Semana e a régua do dia mostram os eventos dos teus calendários (só leitura)." : !st.configured ? "O servidor ainda não tem a credencial do Google (GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET no Cloudflare)." : "Liga a tua conta Google para veres os eventos na Semana. Só leitura: a Focus não muda nada no teu calendário."),
+    st && st.configured ? h("div", { class: "row" }, st.linked
+      ? [h("button", { class: "btn sm", type: "button", onclick: () => { S.events = {}; S.eventsErr = {}; S.cals = null; S._wkLoading = {}; render(); toast("A atualizar os eventos…"); } }, "Atualizar eventos"), h("button", { class: "btn sm", type: "button", onclick: unlink }, "Desligar")]
+      : h("button", { class: "btn sm", type: "button", onclick: link }, "Ligar o Google Calendar")) : null);
 }
 
 /* ---------- sincronização entre aparelhos (Cloudflare) ---------- */
@@ -3285,6 +3366,7 @@ function startCloud() {
     if (st === "auth" && !warned) { warned = true; toast("A sincronização parou: " + (msg || "palavra-passe errada") + " Liga de novo em Ambiente.", { ms: 8000 }); }
   });
   FocusSync.start();
+  startCalProxy();
 }
 async function importToDb(data, list) {
   let n = 0; const byId = new Map(S.tasks.map(t => [t.id, t]));

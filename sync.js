@@ -149,6 +149,7 @@
     serverUrl,
     focusId,
     syncNow,
+    api: (path, opts) => call(path, opts),
     start() {
       if (!this.enabled()) return;
       syncNow();
