@@ -1352,6 +1352,31 @@ html[data-sky][data-skin="sinal"] .nav .badge[hidden]{display:none}
 .day .item.e{display:block;text-decoration:none;color:inherit;border-left:3px solid var(--cc,var(--line));background:color-mix(in srgb,var(--cc,var(--now)) 13%,transparent)!important}
 .day .item.e.ad{font-size:.74rem;padding:3px 7px;border-left-width:0;border-radius:999px!important;background:color-mix(in srgb,var(--cc,var(--now)) 22%,transparent)!important}
 .day .item.e:hover{background:color-mix(in srgb,var(--cc,var(--now)) 22%,transparent)!important}
+
+/* ===== Deslizar para concluir (cartões e linhas) ===== */
+.csw{position:relative;border-radius:16px;touch-action:pan-y}
+.csw>.card{position:relative;z-index:1;transition:transform .2s ease}
+.csw.swiping>.card{transition:none}
+.csw>.card.spring{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.csw::before,.csw::after{position:absolute;top:0;bottom:0;width:var(--dx,0px);border-radius:16px;display:flex;align-items:center;overflow:hidden;
+  font:500 1.5rem/1 var(--f-body);color:#fff;transition:width .2s ease;pointer-events:none;z-index:0}
+.csw::before{content:"✓";left:0;background:var(--ok);justify-content:flex-start;padding-left:0;text-indent:20px}
+.csw::after{content:"→";right:0;width:var(--dxl,0px);background:var(--mustard);justify-content:flex-end;direction:rtl;text-indent:20px}
+.csw.swiping::before,.csw.swiping::after{transition:none}
+.csw.armed::before,.csw.armed::after{font-size:1.9rem}
+.csw.leaving{overflow:hidden;transition:height .35s ease,opacity .3s ease,margin .35s ease;opacity:0}
+html[data-sky] .csw::before{background:color-mix(in srgb,var(--ok) 82%,transparent)}
+html[data-sky] .csw::after{background:color-mix(in srgb,var(--mustard) 82%,transparent)}
+.titem.sw{touch-action:pan-y}
+/* linhas: a cor só aparece no espaço que a linha deixa livre */
+html .titem.sw.sw,html .titem.sw.sw[data-dir]{background:transparent}
+html .titem.sw.sw::before,html .titem.sw.sw::after{opacity:1;padding:0;top:0;bottom:0;overflow:hidden;white-space:nowrap;font:500 1.5rem/1 var(--f-body);font-style:normal;color:#fff;transition:width .2s ease;z-index:0}
+html .titem.sw.sw::before{content:"✓";width:var(--dx,0px);background:var(--ok);text-indent:20px}
+html .titem.sw.sw::after{content:"→";width:var(--dxl,0px);background:var(--mustard);direction:rtl;text-indent:20px}
+html .titem.sw.swiping::before,html .titem.sw.swiping::after{transition:none}
+@media (hover:none){.col:has(.csw){overflow:clip}}
+@media (prefers-reduced-motion:reduce){.csw>.card,.csw::before,.csw::after{transition:none}}
+.vz-buzz{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 
 <div class="app">
@@ -2809,7 +2834,7 @@ function renderQuadro() {
         tot ? h("div", { class: "prog" }, h("i", { style: `width:${Math.round(done / tot * 100)}%` })) : null);
       c.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", t.id); c.classList.add("dragging"); });
       c.addEventListener("dragend", () => c.classList.remove("dragging"));
-      col.append(c);
+      col.append(st === "done" ? c : cardSwipe(c, t));
     }
     board.append(col);
   }
@@ -4129,6 +4154,95 @@ addSwipe = function (li, t) {
     mode = null; li.classList.remove("armed");
   });
   li.addEventListener("touchcancel", () => { clearTimeout(timer); mode = null; reset(); });
+};
+/* ---------- deslizar para concluir: um só motor para linhas e cartões ---------- */
+/* vibração: Android usa vibrate; no iPhone (iOS 18+) um interruptor escondido dá o toque háptico */
+const vzBuzz = (() => {
+  let lab = null;
+  return ms => {
+    if (navigator.vibrate) { try { navigator.vibrate(ms); return; } catch {} }
+    try {
+      if (!lab) { const inp = h("input", { type: "checkbox", switch: true, tabindex: "-1", "aria-hidden": "true" }); lab = h("label", { class: "vz-buzz", "aria-hidden": "true" }, inp); document.body.append(lab); }
+      lab.click();
+    } catch {}
+  };
+})();
+function vzSwipeOn(host, inner, t, o = {}) {
+  let x0 = 0, y0 = 0, dx = 0, mode = null, timer = null, armedOnce = false;
+  const TH = 80;
+  const ease = d => { const a = Math.abs(d), s = Math.sign(d); return s * (a <= TH ? a : TH + (a - TH) * .35); };
+  const paint = d => { host.style.setProperty("--dx", Math.max(0, d) + "px"); host.style.setProperty("--dxl", Math.max(0, -d) + "px"); };
+  const reset = () => { inner.classList.add("spring"); inner.style.transform = ""; paint(0); host.removeAttribute("data-dir"); host.classList.remove("swiping", "armed"); setTimeout(() => inner.classList.remove("spring"), 500); };
+  host.addEventListener("click", e => { if (host.dataset.noclick) { e.stopPropagation(); e.preventDefault(); } }, true);
+  host.addEventListener("touchstart", e => {
+    if (e.touches.length > 1 || e.target.closest("input,button,a,select,textarea")) { mode = null; return; }
+    const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; dx = 0; mode = "pending"; armedOnce = false;
+    if (o.hold) timer = setTimeout(() => { if (mode === "pending") { mode = "hold"; host.dataset.noclick = "1"; setTimeout(() => delete host.dataset.noclick, 600); host.classList.add("held"); vzBuzz(12); setTimeout(() => host.classList.remove("held"), 400); startFocus(t, 2); } }, 550);
+  }, { passive: true });
+  host.addEventListener("touchmove", e => {
+    if (!mode || mode === "hold" || mode === "scroll") return;
+    const p = e.touches[0], mx = p.clientX - x0, my = p.clientY - y0;
+    if (mode === "pending") {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      clearTimeout(timer);
+      mode = Math.abs(mx) > Math.abs(my) * 1.4 ? "swipe" : "scroll";
+      if (mode !== "swipe") return;
+      host.classList.add("swiping"); x0 = p.clientX - Math.sign(mx) * 10;
+    }
+    if (e.cancelable) e.preventDefault();
+    dx = p.clientX - x0;
+    const v = ease(dx);
+    inner.style.transform = `translateX(${v}px)`; paint(v);
+    host.dataset.dir = dx > 0 ? "right" : "left";
+    const armed = Math.abs(dx) > TH;
+    if (armed && !host.classList.contains("armed") && !armedOnce) { vzBuzz(8); armedOnce = true; }
+    if (!armed) armedOnce = false;
+    host.classList.toggle("armed", armed);
+  }, { passive: false });
+  host.addEventListener("touchend", () => {
+    clearTimeout(timer);
+    if (mode === "swipe") {
+      host.dataset.noclick = "1"; setTimeout(() => delete host.dataset.noclick, 350);
+      const w = host.offsetWidth;
+      if (dx > TH) {
+        host.classList.remove("swiping"); inner.style.transform = `translateX(${w + 20}px)`; paint(w);
+        setTimeout(() => collapse(host).then(() => setDone(t, true)), 200);
+      } else if (dx < -TH) {
+        host.classList.remove("swiping"); inner.style.transform = `translateX(${-w - 20}px)`; paint(-w);
+        setTimeout(() => collapse(host).then(() => snooze(t)), 200);
+      } else reset();
+    }
+    mode = null;
+  });
+  host.addEventListener("touchcancel", () => { clearTimeout(timer); if (mode === "swipe") reset(); mode = null; });
+}
+addSwipe = function (li, t) { vzSwipeOn(li, li.firstChild, t, { hold: true }); };
+/* cartão do Quadro / Tarefas: embrulha-o para o fundo verde aparecer por trás */
+function cardSwipe(c, t) {
+  const host = h("div", { class: "csw" }, c);
+  if (matchMedia("(hover:none)").matches) c.removeAttribute("draggable");
+  vzSwipeOn(host, c, t);
+  return host;
+}
+/* feito, com Desfazer no aviso (vale para o visto, o botão e o deslizar) */
+setDone = async function (t, done) {
+  const snap = { status: t.status, prevStatus: t.prevStatus, doneAt: t.doneAt, doneDay: t.doneDay, spawned: t.spawned };
+  if (done && t.status !== "done") t.prevStatus = t.status === "inbox" ? "todo" : t.status;
+  t.status = done ? "done" : (t.prevStatus || "todo");
+  if (done) { t.doneAt = Date.now(); t.doneDay = todayStr(); }
+  else { t.doneAt = null; t.doneDay = null; }
+  let next = null;
+  if (done && t.repeat && !t.spawned) { next = spawnRepeat(t); t.spawned = next && next.id; }
+  await saveTask(t);
+  if (next) await saveTask(next);
+  if (done && snap.status !== "done") {
+    const left = ranked().length;
+    toast((left ? `Feito! Faltam ${left} para hoje.` : "Feito! Lista de hoje limpa.") + (next ? ` A próxima fica para ${fmtDay(next.due)}.` : ""),
+      { ms: 6000, action: { label: "Desfazer", fn: () => {
+        Object.assign(t, snap); saveTask(t, { keepAge: true });
+        if (next) removeTask(next);
+      } } });
+  }
 };
 /* marcar como feita: o visto desenha-se antes de a linha encolher */
 document.addEventListener("change", e => { const c = e.target; if (c.matches && c.matches("input.check") && c.checked) { const li = c.closest("li,label"); if (li) li.classList.add("vz-ticked"); } }, true);
