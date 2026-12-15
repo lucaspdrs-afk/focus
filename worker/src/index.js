@@ -1,6 +1,9 @@
 // Focus: servidor de sincronização (Cloudflare Worker + D1).
 // Guarda documentos {coll, id, data} e entrega a cada aparelho o que mudou desde a última vez.
 // Acesso só com a palavra-passe guardada no segredo APP_PASSWORD (nunca no código).
+// Exceção: /resumo (widget do iPhone) dá só números e áreas, sem títulos — ver resumo.js.
+
+import { resumo } from "./resumo.js";
 
 const COLLS = new Set(["tasks", "focus", "days", "settings"]);
 const MAX_CHANGES = 500, MAX_DOC = 100_000, PAGE = 1000;
@@ -15,6 +18,7 @@ export default {
     try {
       if (url.pathname === "/") return json({ app: "focus-sync", ok: true });
       if (url.pathname === "/google/callback") return await googleCallback(url, env);
+      if (url.pathname === "/resumo" && req.method === "GET") return json(await resumo(env));
       const ip = req.headers.get("cf-connecting-ip") || "?";
       const now = Date.now();
       const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM fails WHERE ip = ? AND at > ?").bind(ip, now - FAIL_WINDOW).first();
